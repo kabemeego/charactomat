@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ideen-Arcade</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ideen-Arcade">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#eef1f6">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/sora@5/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/sora@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/500.css">
+<style>
+  /* VOICE: ruhig, edel, wie ein Gerät aus dem Jahr 2080
+     IDEA: zwei schwebende Glas-Module, die Ideen leise einblenden
+     PICTURE: milchiges Glas über weichem Silber-Licht, ein runder Startknopf
+     COLOUR and TYPE: Weiß, Silber, Eisblau und blasses Violett; Sora und Inter
+     LAYOUT: ein Modul pro Seite, schwebendes Menü unten */
+  :root {
+    color-scheme: light;
+    --grund: #eef1f6;
+    --glas: rgba(255,255,255,.62);
+    --glas-rand: rgba(255,255,255,.9);
+    --tinte: #1c2333;
+    --leise: #6b7488;
+    --silber: #c9d0dc;
+    --eis: #4f8cff;
+    --violett: #8b7cf6;
+    --titel: "Sora", system-ui, sans-serif;
+    --text: "Inter", system-ui, sans-serif;
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(600px 420px at 12% 8%, rgba(79,140,255,.20), transparent 70%),
+      radial-gradient(520px 420px at 92% 30%, rgba(139,124,246,.18), transparent 70%),
+      radial-gradient(700px 500px at 50% 110%, rgba(255,255,255,.9), transparent 70%),
+      linear-gradient(180deg, #f6f8fb, var(--grund));
+    background-attachment: fixed;
+    color: var(--tinte);
+    font-family: var(--text); font-size: 16px;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 24px 16px 120px; gap: 28px;
+    overflow-x: clip;
+  }
+
+  /* Glas statt Pixel-Rahmen */
+  .pixel {
+    background: var(--glas);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+    border: 1px solid var(--glas-rand);
+    box-shadow: 0 20px 50px -20px rgba(28,35,51,.25), inset 0 1px 0 rgba(255,255,255,.9);
+  }
+
+  #ton {
+    position: fixed; top: 14px; right: 14px; z-index: 5;
+    border-radius: 999px; padding: 9px 15px; cursor: pointer;
+    font-family: var(--text); font-weight: 500; font-size: 13px; color: var(--leise);
+  }
+
+  .halle { width: 100%; max-width: 960px; display: flex; flex-wrap: wrap; justify-content: center; gap: 32px; margin-top: 30px; }
+
+  /* ===== Modul (früher Automat) ===== */
+  .automat {
+    flex: 1 1 340px; max-width: 460px;
+    --akzent: var(--eis);
+    border-radius: 34px; padding: 26px 22px 30px;
+  }
+  .automat.blau { --akzent: var(--violett); }
+
+  .schild { background: none !important; border: none !important; box-shadow: none !important; backdrop-filter: none !important; text-align: left; padding: 0 4px; margin-bottom: 20px; }
+  .schild h1 {
+    font-family: var(--titel); font-weight: 600; font-size: clamp(24px, 7vw, 32px);
+    letter-spacing: -.5px; line-height: 1.1;
+    background: linear-gradient(90deg, var(--tinte), var(--akzent));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .schild p { font-size: 15px; color: var(--leise); margin-top: 6px; }
+
+  .bildschirm-rahmen { border-radius: 24px; padding: 0; overflow: hidden; background: rgba(255,255,255,.75) !important; }
+  .bildschirm {
+    min-height: 290px; padding: 22px 20px;
+    font-size: 18px; line-height: 1.4; color: var(--tinte);
+    background: linear-gradient(160deg, rgba(255,255,255,.9), rgba(240,244,250,.7));
+  }
+  /* sanftes Einblenden statt Glitch */
+  .bildschirm.glitch { animation: schimmer .7s ease-out; }
+  @keyframes schimmer { from { opacity: .25; filter: blur(6px); } to { opacity: 1; filter: none; } }
+  .bildschirm .label {
+    display: block; margin-top: 14px; margin-bottom: 2px;
+    font-size: 11px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--leise);
+  }
+  .bildschirm .wert { color: var(--tinte); white-space: pre-line; font-weight: 500; }
+  .bildschirm .kat {
+    display: inline-block; border-radius: 999px; padding: 5px 12px; margin-bottom: 2px;
+    font-size: 12px; font-weight: 500; letter-spacing: .5px;
+    color: var(--akzent); background: color-mix(in srgb, var(--akzent) 12%, white);
+  }
+  .cursor {
+    display: inline-block; width: 2px; height: 20px; margin-left: 3px; vertical-align: -4px;
+    background: var(--akzent); animation: blink 1s steps(1) infinite;
+  }
+  .start-text { height: 246px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 10px; color: var(--leise); }
+  .start-text .coin {
+    font-family: var(--titel); font-weight: 300; font-size: 22px; letter-spacing: 6px; color: var(--akzent);
+    animation: atmen 2.6s ease-in-out infinite;
+  }
+  .start-text .coin { font-size: 0; }
+  .start-text .coin::after { content: "BEREIT"; font-size: 22px; }
+  @keyframes atmen { 50% { opacity: .35; } }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .pult { margin-top: 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .filter-titel { font-size: 11px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--leise); margin-bottom: -6px; }
+  .filter { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .filter button {
+    border-radius: 999px; padding: 10px 16px; min-height: 42px; cursor: pointer;
+    font-family: var(--text); font-weight: 500; font-size: 13px; color: var(--tinte);
+    background: rgba(255,255,255,.7) !important; border: 1px solid var(--silber) !important; box-shadow: none !important;
+    transition: background .2s, color .2s, border-color .2s;
+  }
+  .filter button.aktiv { background: var(--tinte) !important; color: #fff; border-color: var(--tinte) !important; }
+
+  .start-knopf {
+    width: 104px; height: 104px; border-radius: 50%; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.95);
+    background: radial-gradient(circle at 35% 28%, #ffffff 0%, #eef2f8 45%, #cfd6e2 100%);
+    box-shadow: 0 14px 30px -10px rgba(28,35,51,.35), 0 0 0 8px color-mix(in srgb, var(--akzent) 10%, transparent), inset 0 -6px 12px rgba(28,35,51,.08);
+    font-family: var(--titel); font-weight: 600; font-size: 14px; letter-spacing: 2px; color: var(--akzent);
+    transition: transform .15s ease, box-shadow .3s ease;
+  }
+  .start-knopf:hover { box-shadow: 0 14px 30px -10px rgba(28,35,51,.35), 0 0 0 12px color-mix(in srgb, var(--akzent) 16%, transparent), inset 0 -6px 12px rgba(28,35,51,.08); }
+  .start-knopf:active { transform: scale(.94); }
+
+  .deko { display: flex; gap: 6px; justify-content: center; }
+  .deko span { width: 6px; height: 6px; border-radius: 50%; background: var(--silber); animation: atmen 2.4s ease-in-out infinite; }
+  .deko span:nth-child(2) { animation-delay: .3s; } .deko span:nth-child(3) { animation-delay: .6s; } .deko span:nth-child(4) { animation-delay: .9s; }
+  .deko span:nth-child(odd) { background: var(--akzent); }
+
+  .farbreihe { display: flex; gap: 8px; margin-top: 8px; }
+  .farbreihe span { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(28,35,51,.18); }
+  .farbreihe span.knall { width: 34px; }
+
+  /* ===== Tipps ===== */
+  .tipps { width: 100%; max-width: 460px; border-radius: 34px; padding: 26px 22px; margin-top: 30px; }
+  .tipps h2 { font-family: var(--titel); font-weight: 600; font-size: 22px; letter-spacing: -.3px; margin-bottom: 14px; color: var(--tinte); }
+  .tipp-thema {
+    display: inline-block; border-radius: 999px; padding: 5px 12px; margin-bottom: 10px;
+    font-size: 12px; font-weight: 500; letter-spacing: .5px; color: var(--eis); background: color-mix(in srgb, var(--eis) 12%, white);
+  }
+  .tipp-text { font-size: 18px; line-height: 1.5; min-height: 110px; }
+  .tipps button {
+    margin-top: 16px; border-radius: 999px; padding: 13px 20px; min-height: 46px; cursor: pointer;
+    font-family: var(--text); font-weight: 500; font-size: 14px; color: #fff;
+    background: var(--tinte) !important; border: none !important; box-shadow: 0 10px 24px -12px rgba(28,35,51,.6) !important;
+  }
+  .tipps button:active { transform: scale(.97); }
+  .tipp-zaehler { float: right; margin-top: 30px; font-size: 13px; color: var(--leise); }
+
+  .tdt { border-radius: 24px; padding: 18px; margin-bottom: 28px; background: linear-gradient(140deg, rgba(139,124,246,.16), rgba(79,140,255,.10)) !important; }
+  .tdt-kopf { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;
+    font-size: 11px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--violett); }
+  .tdt-datum { font-size: 13px; color: var(--leise); letter-spacing: 0; text-transform: none; }
+  .tdt-stern { color: var(--violett); animation: atmen 2.6s ease-in-out infinite; }
+  .tdt .tipp-thema { color: var(--violett); background: rgba(255,255,255,.8); }
+  .tdt-text { font-size: 18px; line-height: 1.5; }
+
+  /* ===== Seiten + Menü ===== */
+  .seite { display: none !important; }
+  .seite.aktiv { display: block !important; animation: rein .45s cubic-bezier(.2,.8,.2,1); }
+  @keyframes rein { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+  .menue {
+    position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 10;
+    width: min(440px, calc(100% - 28px));
+    display: flex; gap: 4px; padding: 6px; border-radius: 999px;
+    background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,.95); box-shadow: 0 18px 40px -16px rgba(28,35,51,.35);
+  }
+  .menue button {
+    flex: 1; min-height: 52px; border-radius: 999px; border: none; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    background: transparent; color: var(--leise);
+    font-family: var(--text); font-weight: 500; font-size: 11px; letter-spacing: .3px;
+    transition: background .25s, color .25s;
+  }
+  .menue button b { font-size: 16px; font-weight: 400; }
+  .menue button.aktiv { background: var(--tinte); color: #fff; }
+
+  /* ===== Mehr Highlights und Ecken ===== */
+  .automat, .tipps { position: relative; border-radius: 22px; }
+  .bildschirm-rahmen { position: relative; border-radius: 16px; overflow: visible; }
+  /* HUD-Ecken in der Akzentfarbe */
+  .automat::before, .tipps::before {
+    content: ""; position: absolute; inset: 10px; pointer-events: none;
+    --e: var(--akzent, var(--eis));
+    background:
+      linear-gradient(var(--e), var(--e)) top left / 26px 2px no-repeat,
+      linear-gradient(var(--e), var(--e)) top left / 2px 26px no-repeat,
+      linear-gradient(var(--e), var(--e)) top right / 26px 2px no-repeat,
+      linear-gradient(var(--e), var(--e)) top right / 2px 26px no-repeat,
+      linear-gradient(var(--e), var(--e)) bottom left / 26px 2px no-repeat,
+      linear-gradient(var(--e), var(--e)) bottom left / 2px 26px no-repeat,
+      linear-gradient(var(--e), var(--e)) bottom right / 26px 2px no-repeat,
+      linear-gradient(var(--e), var(--e)) bottom right / 2px 26px no-repeat;
+    opacity: .85;
+  }
+  .bildschirm-rahmen::before {
+    content: ""; position: absolute; inset: -6px; pointer-events: none; z-index: 1;
+    --e: var(--akzent);
+    background:
+      linear-gradient(var(--e), var(--e)) top right / 18px 2px no-repeat,
+      linear-gradient(var(--e), var(--e)) top right / 2px 18px no-repeat,
+      linear-gradient(var(--e), var(--e)) bottom left / 18px 2px no-repeat,
+      linear-gradient(var(--e), var(--e)) bottom left / 2px 18px no-repeat;
+  }
+  /* Lichtkante oben */
+  .automat::after, .tipps::after {
+    content: ""; position: absolute; left: 30px; right: 30px; top: -1px; height: 2px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, #fff 25%, var(--akzent, var(--eis)) 50%, #fff 75%, transparent);
+    box-shadow: 0 0 14px 1px color-mix(in srgb, var(--akzent, var(--eis)) 60%, transparent);
+    border-radius: 2px;
+  }
+  .bildschirm { position: relative; overflow: hidden; border-radius: 16px; }
+  /* Lichtstreif über den Bildschirm bei jeder neuen Idee */
+  .bildschirm.glitch::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.95), color-mix(in srgb, var(--akzent) 25%, transparent), transparent);
+    animation: lichtstreif .9s ease-out forwards;
+  }
+  @keyframes lichtstreif { to { left: 130%; } }
+  /* schimmernder Titel */
+  .schild h1 {
+    background: linear-gradient(100deg, var(--tinte) 0%, var(--tinte) 35%, #fff 48%, var(--akzent) 60%, var(--tinte) 100%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: titelglanz 5s ease-in-out infinite;
+  }
+  @keyframes titelglanz { 0%, 60% { background-position: 100% 0; } 100% { background-position: -50% 0; } }
+  .schild p::before { content: ""; display: inline-block; width: 14px; height: 2px; margin-right: 8px; vertical-align: middle; background: var(--akzent); box-shadow: 0 0 8px var(--akzent); }
+  /* leuchtende Akzente */
+  .bildschirm .kat { box-shadow: 0 0 0 1px color-mix(in srgb, var(--akzent) 35%, transparent), 0 0 14px color-mix(in srgb, var(--akzent) 30%, transparent); }
+  .filter button { border-radius: 10px; }
+  .filter button.aktiv { box-shadow: inset 0 -3px 0 var(--akzent), 0 6px 16px -6px var(--akzent) !important; }
+  .start-knopf { box-shadow: 0 14px 30px -10px rgba(28,35,51,.35), 0 0 0 8px color-mix(in srgb, var(--akzent) 14%, transparent), 0 0 34px color-mix(in srgb, var(--akzent) 45%, transparent), inset 0 -6px 12px rgba(28,35,51,.08); }
+  .start-knopf::after { content: ""; }
+  .farbreihe span { box-shadow: 0 2px 8px rgba(28,35,51,.18), 0 0 0 1px rgba(28,35,51,.08); }
+  .tdt { position: relative; border-radius: 16px; }
+  .tdt::before {
+    content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 3px; border-radius: 3px;
+    background: linear-gradient(var(--violett), var(--eis)); box-shadow: 0 0 12px var(--violett);
+  }
+  .tipps button { border-radius: 12px; box-shadow: 0 10px 24px -12px rgba(28,35,51,.6), inset 0 -3px 0 var(--eis) !important; }
+  .menue button.aktiv { box-shadow: inset 0 -3px 0 var(--eis), 0 0 18px -4px var(--eis); }
+  #ton { box-shadow: 0 0 0 1px rgba(255,255,255,.9), 0 0 16px -4px var(--eis); }
+
+  /* ===== Richtung Cyberpunk: helles Glas + Neon + Kanten + dunkles Terminal ===== */
+  :root { --eis: #ff2a6d; --violett: #00b8c8; --neongelb: #fcee0a; --terminal: #0b0d14; }
+  body {
+    background:
+      repeating-linear-gradient(90deg, rgba(28,35,51,.045) 0 1px, transparent 1px 44px),
+      repeating-linear-gradient(0deg, rgba(28,35,51,.045) 0 1px, transparent 1px 44px),
+      radial-gradient(560px 420px at 8% 6%, rgba(255,42,109,.18), transparent 70%),
+      radial-gradient(520px 420px at 95% 35%, rgba(0,184,200,.18), transparent 70%),
+      linear-gradient(180deg, #f6f7fa, #e9ecf2);
+    background-attachment: fixed;
+  }
+  /* abgeschrägte Ecken */
+  .automat, .tipps {
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px));
+    border-left: 3px solid var(--akzent, var(--eis));
+  }
+  .automat::before, .tipps::before { inset: 12px; }
+  .filter button, .tipps button, #ton {
+    border-radius: 0 !important;
+    clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  }
+  .bildschirm-rahmen { border-radius: 0; background: var(--akzent) !important; padding: 2px; border: none; }
+  .bildschirm-rahmen::before { inset: -7px; }
+  /* dunkles Neon-Terminal im hellen Modul */
+  .bildschirm {
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 2px, transparent 2px 4px), var(--terminal);
+    color: #f2f2f7;
+  }
+  .bildschirm .wert { color: #f2f2f7; }
+  .bildschirm .label { color: var(--neongelb); text-shadow: 0 0 10px rgba(252,238,10,.45); }
+  .bildschirm .kat { color: var(--terminal); background: var(--akzent); border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%); box-shadow: none; font-weight: 600; letter-spacing: 1.5px; }
+  .start-text { color: #8a8aa0; }
+  .start-text .coin { color: var(--akzent); text-shadow: 0 0 16px var(--akzent); }
+  .cursor { background: var(--neongelb); width: 9px; box-shadow: 0 0 8px var(--neongelb); }
+  .bildschirm.glitch { animation: schimmer .7s ease-out, zucken .3s steps(2); }
+  @keyframes zucken { 0% { transform: translate(0); } 33% { transform: translate(-3px, 1px); filter: hue-rotate(60deg); } 66% { transform: translate(3px, -1px); } 100% { transform: none; filter: none; } }
+  /* Glitch im Titel */
+  .schild h1 { position: relative; }
+  .schild h1::before, .schild h1::after {
+    content: attr(data-text); position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    -webkit-background-clip: border-box; background: none;
+  }
+  .schild h1::before { color: #00b8c8; -webkit-text-fill-color: #00b8c8; animation: glitchA 5s infinite; }
+  .schild h1::after  { color: #ff2a6d; -webkit-text-fill-color: #ff2a6d; animation: glitchB 5s infinite; }
+  @keyframes glitchA { 0%, 90%, 100% { opacity: 0; transform: none; } 91% { opacity: .85; transform: translate(-3px, 1px); clip-path: inset(10% 0 55% 0); } 93% { opacity: .85; transform: translate(3px, -1px); clip-path: inset(60% 0 8% 0); } 95% { opacity: 0; } }
+  @keyframes glitchB { 0%, 90%, 100% { opacity: 0; transform: none; } 92% { opacity: .85; transform: translate(3px, 0); clip-path: inset(40% 0 30% 0); } 94% { opacity: .85; transform: translate(-2px, 2px); clip-path: inset(5% 0 72% 0); } 96% { opacity: 0; } }
+  .schild::after {
+    content: ""; display: block; height: 4px; margin-top: 12px; width: 120px;
+    background: repeating-linear-gradient(-45deg, var(--akzent) 0 8px, transparent 8px 14px);
+  }
+  /* Neon-Akzente */
+  .filter button.aktiv { background: var(--terminal) !important; color: #fff; box-shadow: inset 0 -3px 0 var(--akzent) !important; }
+  .start-knopf { color: var(--akzent); text-shadow: 0 0 10px color-mix(in srgb, var(--akzent) 50%, transparent); }
+  .tipps h2 { text-transform: uppercase; letter-spacing: 1px; }
+  .tipp-thema { border-radius: 0; color: var(--terminal); background: var(--violett);
+    clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%); font-weight: 600; }
+  .tdt { background: var(--terminal) !important; color: #f2f2f7; border-radius: 0; border: none;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); }
+  .tdt::before { background: linear-gradient(var(--eis), var(--neongelb)); box-shadow: 0 0 12px var(--eis); }
+  .tdt-kopf { color: var(--eis); }
+  .tdt-stern { color: var(--neongelb); }
+  .tdt-datum { color: #8a8aa0; }
+  .tdt .tipp-thema { background: var(--eis); color: var(--terminal); }
+  .tipps button { background: var(--terminal) !important; box-shadow: inset 0 -3px 0 var(--violett) !important; }
+  .menue button.aktiv { background: var(--terminal); box-shadow: inset 0 -3px 0 var(--eis), 0 0 18px -4px var(--eis); }
+  .menue button b { color: inherit; }
+  #ton { color: var(--terminal); font-weight: 600; }
+  .menue { border-radius: 0; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); }
+  .menue button { border-radius: 0; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+  .filter button { border: 1px solid var(--silber) !important; }
+  /* ===== Speichern ===== */
+  .merken {
+    display: block; margin-top: 16px; padding: 10px 16px; min-height: 44px; cursor: pointer;
+    border: 1px solid var(--akzent); background: transparent; color: var(--akzent);
+    font-family: var(--text); font-weight: 600; font-size: 14px; letter-spacing: .5px;
+    clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+    transition: background .2s, color .2s;
+  }
+  .merken:hover { background: color-mix(in srgb, var(--akzent) 15%, transparent); }
+  .merken.fertig { background: var(--akzent); color: var(--terminal); }
+  .merkliste { --akzent: var(--eis); }
+  .merkliste h2 .anzahl { font-weight: 400; color: var(--leise); font-size: 16px; }
+  .merk-leer { color: var(--leise); line-height: 1.5; padding: 8px 0 4px; }
+  .merk-karte {
+    position: relative; background: var(--terminal); color: #f2f2f7; padding: 16px 16px 14px; margin-top: 14px;
+    border-left: 3px solid var(--k);
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  }
+  .merk-karte.figur { --k: var(--eis); }
+  .merk-karte.setting { --k: var(--violett); }
+  .merk-kopf { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .merk-kopf .tipp-thema { margin: 0; background: var(--k); }
+  .merk-typ { font-family: var(--titel); font-weight: 600; font-size: 12px; letter-spacing: 1.5px; color: var(--k); }
+  .merk-datum { margin-left: auto; font-size: 12px; color: #8a8aa0; }
+  .merk-zeile { margin-top: 8px; }
+  .merk-zeile span { display: block; font-size: 11px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--neongelb); }
+  .merk-zeile b { font-weight: 500; }
+  .merk-knoepfe { display: flex; gap: 8px; margin-top: 14px; }
+  .merk-knoepfe button {
+    flex: 1; min-height: 42px; cursor: pointer; background: transparent; color: #f2f2f7;
+    border: 1px solid rgba(242,242,247,.3); font-family: var(--text); font-weight: 500; font-size: 13px;
+  }
+  .merk-knoepfe button:hover { border-color: var(--k); color: var(--k); }
+  .menue button { font-size: 10px; }
+  .merken { clip-path: none; }
+  .merkliste .merk-knoepfe button {
+    margin-top: 0; padding: 0 10px; border-radius: 0; clip-path: none;
+    background: transparent !important; box-shadow: none !important; border: 1px solid rgba(242,242,247,.3) !important; color: #f2f2f7;
+  }
+  .merkliste .merk-knoepfe button:hover { border-color: var(--k) !important; color: var(--k); }
+  #musik {
+    position: fixed; top: 14px; right: 92px; z-index: 5; cursor: pointer;
+    display: flex; align-items: center; gap: 8px; padding: 9px 14px;
+    font-family: var(--text); font-weight: 600; font-size: 13px; color: var(--terminal);
+    border-radius: 0 !important; clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  }
+  #musik .eq { display: flex; align-items: flex-end; gap: 2px; height: 14px; }
+  #musik .eq i { width: 3px; height: 4px; background: var(--leise); }
+  #musik.spielt { background: var(--terminal) !important; color: #fff; box-shadow: inset 0 -3px 0 var(--eis) !important; }
+  #musik.spielt .eq i { background: var(--eis); animation: eq .5s ease-in-out infinite alternate; }
+  #musik.spielt .eq i:nth-child(2) { background: var(--neongelb); animation-delay: -.2s; animation-duration: .4s; }
+  #musik.spielt .eq i:nth-child(3) { background: var(--violett); animation-delay: -.35s; animation-duration: .6s; }
+  #musik.spielt .eq i:nth-child(4) { animation-delay: -.1s; animation-duration: .45s; }
+  @keyframes eq { from { height: 3px; } to { height: 14px; } }
+</style>
+</head>
+<body>
+
+<button id="ton" class="pixel" aria-label="Ton an oder aus">♪ AN</button>
+<button id="musik" class="pixel" aria-pressed="false" aria-label="Hintergrundmusik an oder aus"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Musik</button>
+
+<div class="halle" id="halle"></div>
+
+<section class="tipps pixel seite" id="seite-2">
+  <div class="tdt pixel">
+    <div class="tdt-kopf"><span><span class="tdt-stern">✦</span> Tipp des Tages</span><span class="tdt-datum" id="tdtDatum"></span></div>
+    <div class="tipp-thema" id="tdtThema"></div>
+    <div class="tdt-text" id="tdtText"></div>
+  </div>
+  <h2>Tipps &amp; Tricks</h2>
+  <div class="tipp-thema" id="tippThema">ZEICHNEN</div>
+  <div class="tipp-text" id="tippText"></div>
+  <button class="pixel" id="tippKnopf">Nächster Tipp →</button>
+  <span class="tipp-zaehler" id="tippZaehler"></span>
+</section>
+
+<section class="tipps pixel seite merkliste" id="seite-3">
+  <h2>Gespeichert <span class="anzahl" id="merkAnzahl"></span></h2>
+  <div id="merkListe"></div>
+</section>
+
+<nav class="menue" id="menue">
+  <button data-seite="0" class="aktiv"><b>◯</b>Charactomat</button>
+  <button data-seite="1"><b>△</b>Settomat</button>
+  <button data-seite="2"><b>✦</b>Tipps</button>
+  <button data-seite="3"><b>☆</b>Gespeichert</button>
+</nav>
+
+<script>
+/* ================================================================
+   SOUND – Retro-Piepser als selbst erzeugte Mini-Sounddateien
+   ================================================================ */
+let ton = true;
+const RATE = 22050;
+function wav(noten) { // noten: [Frequenz, Dauer, Lautstärke, Startzeit]
+  const total = Math.max(...noten.map(n => n[3] + n[1])) + 0.02;
+  const len = Math.floor(total * RATE);
+  const daten = new Float32Array(len);
+  for (const [f, d, v, s] of noten) {
+    const s0 = Math.floor(s * RATE), n = Math.floor(d * RATE);
+    for (let i = 0; i < n && s0 + i < len; i++) {
+      const welle = Math.sin(2 * Math.PI * f * i / RATE) >= 0 ? 1 : -1;
+      daten[s0 + i] += welle * v * Math.pow(1 - i / n, 1.5);
+    }
+  }
+  const buf = new ArrayBuffer(44 + len * 2), dv = new DataView(buf);
+  const str = (o, t) => { for (let i = 0; i < t.length; i++) dv.setUint8(o + i, t.charCodeAt(i)); };
+  str(0, "RIFF"); dv.setUint32(4, 36 + len * 2, true); str(8, "WAVE"); str(12, "fmt ");
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, RATE, true); dv.setUint32(28, RATE * 2, true); dv.setUint16(32, 2, true);
+  dv.setUint16(34, 16, true); str(36, "data"); dv.setUint32(40, len * 2, true);
+  for (let i = 0; i < len; i++) dv.setInt16(44 + i * 2, Math.max(-1, Math.min(1, daten[i])) * 32767, true);
+  let bin = ""; const bytes = new Uint8Array(buf);
+  for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+  return { uri: "data:audio/wav;base64," + btoa(bin), pcm: daten };
+}
+const klang = {
+  start:  wav([[523, .1, .35, 0], [659, .1, .35, .08], [784, .1, .35, .16], [1047, .14, .35, .24]]),
+  fertig: wav([[1047, .08, .3, 0], [1568, .2, .3, .08]]),
+  tick:   wav([[1000, .025, .18, 0]]),
+  klick:  wav([[440, .06, .3, 0]]),
+  tipp:   wav([[660, .06, .3, 0], [880, .08, .3, .06]]),
+  farbe:  wav([[1320, .05, .25, 0]]),
+  an:     wav([[880, .08, .3, 0]])
+};
+const pools = {};
+Object.keys(klang).forEach(name => {
+  pools[name] = Array.from({ length: name === "tick" ? 5 : 2 }, () => {
+    const a = new Audio(klang[name].uri); a.preload = "auto"; return a;
+  });
+});
+// Handys erlauben Ton erst nach dem ersten Antippen: dabei alle Sounds kurz stumm "aufwecken"
+let entsperrt = false;
+function entsperren() {
+  if (entsperrt) return; entsperrt = true;
+  Object.values(pools).flat().forEach(a => {
+    a.muted = true;
+    const p = a.play();
+    if (p) p.then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; });
+    else { a.pause(); a.muted = false; }
+  });
+}
+["touchstart", "pointerdown", "click"].forEach(ev =>
+  document.addEventListener(ev, entsperren, { capture: true, passive: true })
+);
+// Schneller Weg ohne Verzögerung: Web Audio (wird beim ersten Antippen gestartet)
+let ctx = null;
+const puffer = {};
+function ctxStarten() {
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = "playback";
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" });
+      Object.keys(klang).forEach(name => {
+        const b = ctx.createBuffer(1, klang[name].pcm.length, RATE);
+        b.getChannelData(0).set(klang[name].pcm);
+        puffer[name] = b;
+      });
+    }
+    if (ctx.state !== "running") ctx.resume();
+  } catch (e) {}
+}
+["touchstart", "pointerdown", "click"].forEach(ev =>
+  document.addEventListener(ev, ctxStarten, { capture: true, passive: true })
+);
+function spiel(name) {
+  if (!ton) return;
+  try {
+    if (ctx && ctx.state === "running") {
+      const src = ctx.createBufferSource();
+      src.buffer = puffer[name];
+      if (!window.effektBus) { window.effektBus = ctx.createGain(); effektBus.connect(ctx.destination); }
+      effektBus.gain.value = (typeof musikAn !== "undefined" && musikAn) ? 0.6 : 1;
+      src.connect(effektBus);
+      src.start();
+      return;
+    }
+  } catch (e) {}
+  // Notlösung: normale Audio-Elemente (etwas langsamer)
+  try {
+    const pool = pools[name];
+    const a = pool.find(x => x.paused || x.ended) || pool[0];
+    a.muted = false; a.currentTime = 0;
+    const p = a.play(); if (p) p.catch(() => {});
+  } catch (e) {}
+}
+
+
+/* ================================================================
+   HINTERGRUNDMUSIK – Cyberpunk-Beat, live im Code erzeugt
+   A-Moll: Am – F – Dm – E, 105 Schläge pro Minute
+   ================================================================ */
+const BPM = 105, SECH = 60 / BPM / 4;
+const AKK = [
+  { bass: 33, pad: [57, 60, 64] },
+  { bass: 29, pad: [53, 57, 60] },
+  { bass: 26, pad: [50, 53, 57] },
+  { bass: 28, pad: [52, 56, 59] }
+];
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+let musikAn = false, musikGain = null, echo = null, rauschen = null, takt = null, naechste = 0, schritt = 0;
+
+function musikAufbauen() {
+  // Kompressor verhindert Übersteuern, wenn die Musik lauter ist
+  const komp = ctx.createDynamicsCompressor();
+  komp.threshold.value = -14; komp.knee.value = 10; komp.ratio.value = 4; komp.attack.value = 0.005; komp.release.value = 0.15;
+  komp.connect(ctx.destination);
+  musikGain = ctx.createGain(); musikGain.gain.value = 0; musikGain.connect(komp);
+  const len = ctx.sampleRate;
+  rauschen = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = rauschen.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  echo = ctx.createDelay(1); echo.delayTime.value = SECH * 3;
+  const fb = ctx.createGain(); fb.gain.value = 0.32;
+  const echoFilter = ctx.createBiquadFilter(); echoFilter.type = "lowpass"; echoFilter.frequency.value = 2500;
+  echo.connect(echoFilter); echoFilter.connect(fb); fb.connect(echo); echoFilter.connect(musikGain);
+}
+function huelle(g, t, spitze, dauer) {
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(spitze, t + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
+}
+function kick(t) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.13);
+  huelle(g, t, 0.9, 0.28); o.connect(g); g.connect(musikGain); o.start(t); o.stop(t + 0.3);
+}
+function rausch(t, typ, freq, laut, dauer) {
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  s.buffer = rauschen; f.type = typ; f.frequency.value = freq;
+  huelle(g, t, laut, dauer); s.connect(f); f.connect(g); g.connect(musikGain);
+  s.start(t, Math.random() * 0.5); s.stop(t + dauer + 0.02);
+}
+function bass(t, note) {
+  const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  o.type = "sawtooth"; o.frequency.value = mtof(note);
+  f.type = "lowpass"; f.Q.value = 6;
+  f.frequency.setValueAtTime(260, t); f.frequency.exponentialRampToValueAtTime(950, t + 0.03); f.frequency.exponentialRampToValueAtTime(260, t + 0.14);
+  huelle(g, t, 0.22, SECH * 0.95); o.connect(f); f.connect(g); g.connect(musikGain); o.start(t); o.stop(t + SECH);
+}
+function pad(t, noten, dauer) {
+  const f = ctx.createBiquadFilter(), g = ctx.createGain();
+  f.type = "lowpass"; f.frequency.value = 1100;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.035, t + 0.5); g.gain.linearRampToValueAtTime(0.0001, t + dauer);
+  f.connect(g); g.connect(musikGain);
+  noten.forEach(n => [-8, 8].forEach(det => {
+    const o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.value = mtof(n); o.detune.value = det;
+    o.connect(f); o.start(t); o.stop(t + dauer + 0.05);
+  }));
+}
+function arp(t, note) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = "square"; o.frequency.value = mtof(note);
+  huelle(g, t, 0.045, 0.12); o.connect(g); g.connect(musikGain); g.connect(echo); o.start(t); o.stop(t + 0.15);
+}
+function spieleSchritt(s, t) {
+  const bar = Math.floor(s / 16), st = s % 16, a = AKK[bar % 4];
+  if (st % 4 === 0) kick(t);
+  if (st === 4 || st === 12) rausch(t, "bandpass", 1800, 0.35, 0.16);
+  if (st % 2 === 1) rausch(t, "highpass", 7000, st % 4 === 3 ? 0.12 : 0.05, 0.04);
+  if (st % 4 !== 0) bass(t, a.bass + (st % 8 === 6 ? 12 : 0));
+  if (st === 0) pad(t, a.pad, SECH * 16);
+  if (bar >= 4 && st % 2 === 0) arp(t, a.pad[(st / 2) % 3] + 12 + (st >= 8 && bar % 2 ? 12 : 0));
+}
+function planen() {
+  while (naechste < ctx.currentTime + 0.12) {
+    spieleSchritt(schritt, naechste);
+    naechste += SECH; schritt = (schritt + 1) % 128;
+  }
+}
+function musikStart() {
+  ctxStarten();
+  if (!ctx) return false;
+  if (ctx.state !== "running") ctx.resume();
+  if (!musikGain) musikAufbauen();
+  musikGain.gain.cancelScheduledValues(ctx.currentTime);
+  musikGain.gain.setTargetAtTime(0.75, ctx.currentTime, 0.4);
+  naechste = ctx.currentTime + 0.08; schritt = 0;
+  clearInterval(takt); takt = setInterval(planen, 25);
+  return true;
+}
+function musikStop() {
+  clearInterval(takt); takt = null;
+  if (musikGain) musikGain.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
+}
+const musikKnopf = document.getElementById("musik");
+musikKnopf.addEventListener("click", () => {
+  musikAn = !musikAn;
+  if (musikAn && !musikStart()) musikAn = false;
+  if (!musikAn) musikStop();
+  musikKnopf.setAttribute("aria-pressed", musikAn);
+  musikKnopf.classList.toggle("spielt", musikAn);
+});
+// Musik pausieren, wenn die App im Hintergrund ist
+document.addEventListener("visibilitychange", () => {
+  if (!musikAn) return;
+  if (document.hidden) musikStop(); else musikStart();
+});
+
+document.getElementById("ton").addEventListener("click", (e) => {
+  ton = !ton;
+  e.currentTarget.textContent = ton ? "♪ AN" : "♪ AUS";
+  spiel("an");
+});
+
+/* ================================================================
+   KATEGORIEN
+   ================================================================ */
+const kategorien = [
+  ["fantasy", "FANTASY"],
+  ["scifi", "SCI-FI"],
+  ["dystopie", "DYSTOPIE"],
+  ["helden", "SUPERHELDEN"]
+];
+
+/* ================================================================
+   CHARACTOMAT: FIGUREN
+   ================================================================ */
+const figuren = {
+  fantasy: {
+    wer: ["Zwergen-Schmiedin", "Drachenjunges", "Hexenlehrling", "Pilz-Krieger", "Elfen-Bogenschützin",
+          "Skelett-Barde", "Golem aus Moos", "Wolfsritter", "Piraten-Meerjungfrau", "Zauberer-Frosch",
+          "Geisterkönig", "Feen-Diebin"],
+    besonders: ["hat Angst vor Feuer", "ist winzig, aber superstark", "hat nur ein Auge", "leuchtet im Dunkeln",
+                "ist 900 Jahre alt", "kann nicht lügen", "ist halb aus Stein", "hat Flügel aus Blättern",
+                "kann mit Tieren sprechen", "kann sich unsichtbar machen", "kann Feuer spucken",
+                "kann Pflanzen wachsen lassen", "kann sich in einen Raben verwandeln", "kann Gedanken lesen"],
+    dabei: ["eine Laterne aus Kristall", "ein Schwert, das viel zu groß ist", "ein Buch, das spricht",
+            "einen Rucksack voller Tränke", "eine Kette aus Drachenzähnen", "eine kaputte Krone",
+            "einen Schild aus einem Baumstamm", "eine magische Flöte", "einen Umhang aus Federn",
+            "einen Wanderstab mit einem Auge"],
+    ort: ["schwebende Insel", "Sumpf voller Glühwürmchen", "Eisschloss", "Höhle unter einem Vulkan",
+          "Riesenpilz-Wald", "verlassene Zwergenmine", "Turm über den Wolken", "Unterwasser-Ruine"]
+  },
+  scifi: {
+    wer: ["Kopfgeldjägerin", "Reparatur-Roboter", "Alien-Händler", "Weltraum-Pilotin", "Cyborg-Koch",
+          "Hacker-Kind", "Mech-Pilot", "Asteroiden-Bergarbeiterin", "Androiden-Detektiv", "Weltraum-Pirat",
+          "Klon-Soldatin", "Tiefsee-Alien"],
+    besonders: ["hat einen Roboterarm", "spricht nur in Piepstönen", "hat vier Augen", "ist nur 10 cm groß",
+                "hat Heimweh nach der Erde", "ist aus flüssigem Metall", "hat einen kaputten Helm",
+                "leuchtet rot, wenn er wütend ist", "kann Maschinen mit Gedanken steuern",
+                "kann sich teleportieren", "kann durch Wände sehen", "kann die Schwerkraft umdrehen",
+                "kann sich tarnen wie ein Chamäleon"],
+    dabei: ["ein Laserschwert mit einem Riss", "ein Jetpack", "eine kleine Drohne als Begleiter",
+            "eine Hologramm-Karte", "einen Schutzanzug voller Aufkleber", "einen Werkzeuggürtel",
+            "einen Energieschild", "einen Raumhelm mit Antenne", "eine Plasma-Gitarre",
+            "ein Teleporter-Armband"],
+    ort: ["Raumstation", "Wüstenplanet", "Neonstadt im Regen", "Schrottplatz im All", "Eisplanet",
+          "Raumschiff-Cockpit", "Alien-Dschungel", "Mondbasis"]
+  },
+  dystopie: {
+    wer: ["Rebellin aus dem Untergrund", "Schrottsammler", "Überwachungsdrohne mit Gewissen", "Ex-Soldat",
+          "Straßenkind mit Gasmaske", "Fabrikarbeiterin", "Wächter-Roboter", "Schmugglerin", "geflohener Klon",
+          "Piratenradio-Sprecher", "Mutant aus der Sperrzone", "Kurierin auf einem Motorrad"],
+    besonders: ["hat seit Jahren keine Sonne gesehen", "vertraut niemandem", "hat eine Nummer statt einem Namen",
+                "erinnert sich an die Zeit davor", "hat einen Arm aus Schrott", "lacht nie",
+                "kann im Dunkeln sehen", "kann jedes Schloss knacken", "ist immun gegen Gift",
+                "kann sich lautlos bewegen", "kann Kameras mit Gedanken ausschalten"],
+    dabei: ["ein selbstgebautes Funkgerät", "eine Gasmaske", "eine Taschenlampe mit Kurbel",
+            "eine Karte mit geheimen Wegen", "ein rostiges Rohr als Waffe", "die letzte Dose Essen",
+            "eine Rolle Protest-Plakate", "ein kaputtes Tablet", "eine Spraydose",
+            "einen Schlüssel zu einer verbotenen Tür"],
+    ort: ["zerfallene Hochhausstadt", "Bunker unter der Erde", "Sperrzone", "Fabrikviertel voller Rauch",
+          "Stadt hinter einer riesigen Mauer", "überflutete Großstadt", "Siedlung auf einem Müllberg",
+          "Zug, der nie anhält"]
+  },
+  helden: {
+    wer: ["maskierte Rächerin", "Held im Ruhestand", "Sidekick-Teenager", "Schurke, der gut werden will",
+          "Heldin aus dem All", "Junge im Roboteranzug", "Zwillings-Helden", "Lehrerin mit Geheimidentität",
+          "Hunde-Held", "Wetter-Heldin", "Hausmeister mit Superkraft", "Held, der nur nachts Kräfte hat"],
+    besonders: ["kann fliegen", "kann durch Wände gehen", "ist superschnell", "kann Gedanken lesen",
+                "kann sich verdoppeln", "kann Blitze schießen", "kann sich unsichtbar machen",
+                "kann die Zeit 5 Sekunden anhalten", "kann sich in Tiere verwandeln",
+                "ist unverwundbar, außer am kleinen Zeh", "hat Höhenangst", "verplappert sich ständig"],
+    dabei: ["einen Umhang, der viel zu lang ist", "eine Maske aus einem alten Schal", "einen Gürtel voller Gadgets",
+            "einen Schild mit Logo", "einen Funk-Armreif", "eine Brille mit Röntgenblick",
+            "ein Skateboard mit Düsen", "ein Haustier als Sidekick", "ein Notizbuch voller Schurken-Namen",
+            "ein Handy mit Geheim-App"],
+    ort: ["geheime Höhle unter der Stadt", "Hochhausdach", "Hauptquartier in einem Vulkan", "ganz normale Schule",
+          "Labor in einem Wolkenkratzer", "Comic-Laden als Tarnung", "schwimmende Basis",
+          "Wohnung über einer Pizzeria"]
+  }
+};
+
+/* ================================================================
+   SETTOMAT: SCHAUPLÄTZE
+   Farbkonzept = [Beschreibung, [Farbe1, Farbe2, Knallfarbe]]
+   ================================================================ */
+const settings = {
+  fantasy: {
+    wo: ["Marktplatz in einer Baumkronen-Stadt", "Brücke über einer tiefen Schlucht", "Bibliothek voller fliegender Bücher",
+         "Drachenhöhle voller Gold", "Tempel im Dschungel", "Hafen mit Geisterschiffen", "Zwergenschmiede tief im Berg",
+         "Feenlichtung an einem See", "Burgruine im Nebel", "Wüste mit riesigen Knochen"],
+    wann: ["bei Sonnenaufgang", "mitten in der Nacht bei Vollmond", "im Gewitter", "im dichten Nebel",
+           "im Schneesturm", "im Abendrot", "bei einer Sonnenfinsternis", "bei strömendem Regen"],
+    farben: [["Waldgrün & Gold, Knallfarbe Lila", ["#2f6b3a", "#d4a52c", "#9b4dff"]],
+             ["Eisblau & Weiß, Knallfarbe Rot", ["#7ec8e3", "#f2f6ff", "#e0313d"]],
+             ["Lila & Nachtblau, Knallfarbe Gelb", ["#5b2a86", "#16204a", "#ffd319"]],
+             ["Erdbraun & Moosgrün, Knallfarbe Orange", ["#6b4423", "#6f8f3a", "#ff8a1f"]],
+             ["Rosa & Mintgrün, Knallfarbe Dunkelblau", ["#f4a6c6", "#9de3c6", "#1d2a6b"]]],
+    zeit: ["Zeitalter der Drachen", "Jahr 412 nach dem großen Zauber", "Urzeit, als noch Riesen lebten", "Jahr 1 nach dem Fall des Königs", "Zeitalter des ewigen Winters", "Goldenes Zeitalter der Elfen", "Jahr 3000 im Zwergenkalender", "Zeit der vergessenen Götter"]
+  },
+  scifi: {
+    wo: ["Hangar voller Raumschiffe", "Markt auf einem Asteroiden", "Labor auf einer Raumstation",
+         "Hochhausdächer einer Neonstadt", "Absturzstelle in der Wüste", "Unterwasserbasis", "Roboterfabrik",
+         "Kommandobrücke eines Riesen-Raumschiffs", "Gewächshaus auf dem Mars", "Schrottplatz voller Roboterteile"],
+    wann: ["während zwei Sonnen untergehen", "mitten im Meteoritenschauer", "bei Neonregen", "während eines Stromausfalls",
+           "in ewiger Nacht", "im Sandsturm", "im Licht eines riesigen Planeten", "beim Countdown zum Start"],
+    farben: [["Schwarz & Neon-Türkis, Knallfarbe Pink", ["#0b0b14", "#2de2e6", "#ff3ea5"]],
+             ["Weiß & Silbergrau, Knallfarbe Orange", ["#f2f2f2", "#9aa3ad", "#ff7a1a"]],
+             ["Dunkelblau & Violett, Knallfarbe Neongrün", ["#101b4a", "#6a3fd1", "#39ff6a"]],
+             ["Sandbeige & Rostrot, Knallfarbe Blau", ["#d9c29a", "#a3442a", "#2f7bff"]]],
+    zeit: ["Jahr 2187", "Jahr 2350", "Jahr 3047", "Jahr 5000", "Jahr 12.000", "Zeitalter der Roboter", "Ära des ersten Alien-Kontakts", "Zeit der ersten Stadt auf dem Mars"]
+  },
+  dystopie: {
+    wo: ["leere Autobahn voller Autowracks", "Schwarzmarkt im U-Bahn-Tunnel", "Kontrollpunkt an der Mauer",
+         "verlassenes Einkaufszentrum", "Dach voller Überwachungskameras", "Gewächshaus in einem Bunker",
+         "rostiger Hafen", "riesige Fabrikhalle", "Straße voller Propaganda-Bildschirme", "überwucherter Spielplatz"],
+    wann: ["im giftigen Nebel", "nach der Ausgangssperre", "bei Ascheregen", "mittags im Smog",
+           "kurz vor einer Razzia", "beim Stromausfall", "im Morgengrauen", "während die Sirenen heulen"],
+    farben: [["Grau & Rost, Knallfarbe Giftgrün", ["#5a5f63", "#8b4a2b", "#9cff2e"]],
+             ["Schwarz & Schmutzig-Gelb, Knallfarbe Rot", ["#121212", "#b8a24a", "#d7262d"]],
+             ["Betongrau & Blassblau, Knallfarbe Orange", ["#8a8d90", "#9fb4c4", "#ff6a00"]],
+             ["Braun & Olivgrün, Knallfarbe Weiß", ["#4b3a2a", "#5f6b3a", "#f4f1e8"]]],
+    zeit: ["Jahr 2045", "Jahr 2061, zehn Jahre nach dem Zusammenbruch", "Jahr 2099", "Jahr 2120", "Jahr 0 der neuen Ordnung", "Zeitalter der Konzerne", "Zeit nach dem letzten Krieg", "Jahr 2200, nach der großen Flut"]
+  },
+  helden: {
+    wo: ["Dächer der Großstadt", "Bank während eines Überfalls", "Geheimlabor eines Schurken", "Brücke über dem Fluss",
+         "Hauptquartier der Helden", "U-Bahn-Station", "Freizeitpark", "Schulhof", "Fernsehstudio",
+         "Mondbasis des Bösewichts"],
+    wann: ["nachts im Scheinwerferlicht", "im Gewitter", "zur Rushhour", "bei Sonnenuntergang", "um Mitternacht",
+           "während einer Live-Sendung", "beim Stadtfest", "im Hagelsturm"],
+    farben: [["Rot & Blau, Knallfarbe Gelb", ["#d8232a", "#1f4fd1", "#ffd319"]],
+             ["Schwarz & Gold, Knallfarbe Weiß", ["#141414", "#d4a52c", "#ffffff"]],
+             ["Grün & Lila, Knallfarbe Orange", ["#2fae4a", "#6b2fb3", "#ff8a1f"]],
+             ["Silber & Dunkelblau, Knallfarbe Rot", ["#b9c0c8", "#14245e", "#e0313d"]]],
+    zeit: ["heute", "1940er, die Zeit der ersten Helden", "1980er", "Jahr 2077", "Jahr 3000", "Mittelalter, aber mit Superkräften", "Steinzeit, aber mit Superkräften", "Wilder Westen, aber mit Superkräften"]
+  }
+};
+
+/* ================================================================
+   HILFSFUNKTIONEN
+   ================================================================ */
+const zufall = (liste) => liste[Math.floor(Math.random() * liste.length)];
+function zweiVerschiedene(liste) {
+  const a = zufall(liste);
+  let b; do { b = zufall(liste); } while (b === a);
+  return "• " + a + "\n• " + b;
+}
+
+/* ================================================================
+   AUTOMATEN BAUEN
+   ================================================================ */
+const automaten = [
+  {
+    titel: "CHARACTOMAT",
+    untertitel: "Wer soll es sein?",
+    farbe: "",
+    daten: figuren,
+    zeilen: (k) => [
+      ["WER?", zufall(k.wer)],
+      ["BESONDERS:", zufall(k.besonders)],
+      ["HAT DABEI:", zweiVerschiedene(k.dabei)],
+      ["ZUHAUSE:", zufall(k.ort)]
+    ]
+  },
+  {
+    titel: "SETTOMAT",
+    untertitel: "Wo spielt es?",
+    farbe: "blau",
+    daten: settings,
+    zeilen: (k) => {
+      const [farbText, farbListe] = zufall(k.farben);
+      return [
+        ["WO?", zufall(k.wo)],
+        ["WANN?", zufall(k.wann)],
+        ["FARBKONZEPT:", farbText, farbListe],
+        ["ZEITALTER:", zufall(k.zeit)]
+      ];
+    }
+  }
+];
+
+const halle = document.getElementById("halle");
+const katName = Object.fromEntries(kategorien);
+
+automaten.forEach(cfg => {
+  const box = document.createElement("main");
+  box.className = "automat pixel seite " + cfg.farbe;
+  box.id = "seite-" + automaten.indexOf(cfg);
+  const knoepfe = kategorien.map(([key, name]) => `<button class="pixel" data-kat="${key}">${name}</button>`).join("");
+  box.innerHTML = `
+    <div class="schild pixel"><h1 data-text="${cfg.titel}">${cfg.titel}</h1><p>${cfg.untertitel}</p></div>
+    <div class="bildschirm-rahmen pixel">
+      <div class="bildschirm">
+        <div class="start-text">
+          <div class="coin">INSERT COIN</div>
+          <div>Wähl eine Kategorie<br>und drück START</div>
+        </div>
+      </div>
+    </div>
+    <div class="pult">
+      <div class="filter-titel">KATEGORIE</div>
+      <div class="filter">
+        <button class="pixel aktiv" data-kat="alle">ALLE</button>${knoepfe}
+      </div>
+      <button class="start-knopf">START</button>
+      <div class="deko"><span></span><span></span><span></span><span></span></div>
+    </div>`;
+  halle.appendChild(box);
+
+  const bildschirm = box.querySelector(".bildschirm");
+  let kategorie = "alle";
+  let lauf = 0;
+  let letzte = "";
+
+  box.querySelectorAll(".filter button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      box.querySelectorAll(".filter button").forEach(b => b.classList.remove("aktiv"));
+      btn.classList.add("aktiv");
+      kategorie = btn.dataset.kat;
+      spiel("klick");
+    });
+  });
+
+  async function schreibe(teile, idee) {
+    const meinLauf = ++lauf;
+    bildschirm.innerHTML = "";
+    const cursor = document.createElement("span");
+    cursor.className = "cursor";
+    for (const teil of teile) {
+      if (meinLauf !== lauf) return;
+      if (teil.farben) {
+        const reihe = document.createElement("div");
+        reihe.className = "farbreihe";
+        teil.farben.forEach((f, i) => {
+          const kachel = document.createElement("span");
+          kachel.style.background = f;
+          if (i === teil.farben.length - 1) kachel.className = "knall";
+          reihe.appendChild(kachel);
+        });
+        bildschirm.appendChild(reihe);
+        spiel("farbe");
+        continue;
+      }
+      const el = document.createElement("span");
+      el.className = teil.klasse;
+      bildschirm.appendChild(el);
+      el.after(cursor);
+      if (teil.sofort) { el.textContent = teil.text; continue; }
+      for (let i = 0; i < teil.text.length; i++) {
+        if (meinLauf !== lauf) return;
+        el.textContent += teil.text[i];
+        if (i % 2 === 0 && teil.text[i].trim()) spiel("tick");
+        await new Promise(r => setTimeout(r, 28));
+      }
+    }
+    spiel("fertig");
+    if (meinLauf !== lauf) return;
+    const knopf = document.createElement("button");
+    knopf.className = "merken";
+    knopf.textContent = "☆ Speichern";
+    knopf.addEventListener("click", () => {
+      if (knopf.dataset.gespeichert) return;
+      ideeSpeichern(idee);
+      knopf.dataset.gespeichert = "1";
+      knopf.textContent = "★ Gespeichert";
+      knopf.classList.add("fertig");
+      spiel("tipp");
+    });
+    bildschirm.appendChild(knopf);
+  }
+
+  box.querySelector(".start-knopf").addEventListener("click", () => {
+    bildschirm.classList.remove("glitch"); void bildschirm.offsetWidth; bildschirm.classList.add("glitch");
+    spiel("start");
+    const katKey = kategorie === "alle" ? zufall(kategorien)[0] : kategorie;
+    const k = cfg.daten[katKey];
+    let zeilen;
+    do { zeilen = cfg.zeilen(k); } while (zeilen[0][1] + zeilen[1][1] === letzte);
+    letzte = zeilen[0][1] + zeilen[1][1];
+
+    const teile = [{ klasse: "kat", text: katName[katKey], sofort: true }];
+    zeilen.forEach(([label, wert, farben]) => {
+      teile.push({ klasse: "label", text: label, sofort: true });
+      teile.push({ klasse: "wert", text: wert });
+      if (farben) teile.push({ farben });
+    });
+    const idee = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      typ: cfg.titel, kat: katName[katKey], zeit: Date.now(),
+      zeilen: zeilen.map(([label, wert, farben]) => farben ? [label, wert, farben] : [label, wert])
+    };
+    setTimeout(() => schreibe(teile, idee), 350);
+  });
+});
+
+/* ================================================================
+   TIPPS & TRICKS
+   ================================================================ */
+const tipps = [
+  ["ZEICHNEN", "Fang mit Grundformen an: Kreis, Rechteck, Dreieck. Erst danach kommen Details wie Augen oder Kleidung."],
+  ["ZEICHNEN", "Silhouetten-Test: Mal deine Figur komplett schwarz aus. Erkennt man sie trotzdem? Dann ist dein Design stark."],
+  ["ZEICHNEN", "Formen verraten den Charakter: Runde Formen wirken freundlich, eckige Formen stark, spitze Dreiecke gefährlich."],
+  ["ZEICHNEN", "Zeichne zuerst eine einzige geschwungene Linie für die Haltung. Baue die Figur darum. So wirkt sie lebendig statt steif."],
+  ["ZEICHNEN", "Skizziere locker und hell. Dunkle, saubere Linien kommen erst ganz am Schluss."],
+  ["ZEICHNEN", "Leg fest, woher das Licht kommt. Der Schatten liegt immer auf der Seite, die vom Licht weg zeigt."],
+  ["FARBE", "Nimm 2–3 Hauptfarben und eine Knallfarbe für das Wichtigste, zum Beispiel die Waffe oder die Augen."],
+  ["ZEICHNEN", "Spiegel dein Bild oder halt es vor einen Spiegel. Fehler, die du vorher übersehen hast, springen dir dann sofort ins Auge."],
+  ["ZEICHNEN", "Vorlagen anschauen ist kein Schummeln. Profis schauen ständig auf Fotos von Händen, Tieren oder Rüstungen."],
+  ["SETTING", "Vorne, Mitte, Hinten: Verteile Dinge auf drei Ebenen. Was weiter hinten ist, wird kleiner und blasser. So wirkt dein Bild tief."],
+  ["ANIMIEREN", "Zeichne zuerst die wichtigsten Bilder einer Bewegung, zum Beispiel Start und Ende eines Sprungs. Die Zwischenbilder kommen danach."],
+  ["ANIMIEREN", "Quetschen & Dehnen: Ein hüpfender Ball wird beim Aufprall flach und im Flug länger. Das macht Bewegung lebendig."],
+  ["ANIMIEREN", "Vor einer großen Bewegung kommt eine kleine Gegenbewegung: Vor dem Sprung geht die Figur erst in die Knie."]
+];
+let tippNr = Math.floor(Math.random() * tipps.length);
+function zeigeTipp() {
+  const [thema, text] = tipps[tippNr];
+  document.getElementById("tippThema").textContent = thema;
+  document.getElementById("tippText").textContent = text;
+  document.getElementById("tippZaehler").textContent = (tippNr + 1) + "/" + tipps.length;
+}
+document.getElementById("tippKnopf").addEventListener("click", () => {
+  tippNr = (tippNr + 1) % tipps.length;
+  zeigeTipp();
+  spiel("tipp");
+});
+zeigeTipp();
+
+/* ================================================================
+   GESPEICHERTE IDEEN (nur auf diesem Gerät)
+   ================================================================ */
+const MERK = "ideenarcade.gespeichert.v1";
+let gemerkt = [];
+try { gemerkt = JSON.parse(localStorage.getItem(MERK) || "[]"); } catch (e) { gemerkt = []; }
+if (!Array.isArray(gemerkt)) gemerkt = [];
+function merkSichern() { try { localStorage.setItem(MERK, JSON.stringify(gemerkt)); } catch (e) {} }
+function ideeSpeichern(idee) {
+  if (!idee || gemerkt.some(x => x.id === idee.id)) return;
+  gemerkt.unshift(idee); merkSichern(); merkZeichnen();
+}
+const escH = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const alsText = (x) => x.typ + " · " + x.kat + "\n" + x.zeilen.map(([l, w]) => l + " " + w.replace(/\n/g, ", ")).join("\n");
+function merkZeichnen() {
+  document.getElementById("merkAnzahl").textContent = gemerkt.length ? "(" + gemerkt.length + ")" : "";
+  const liste = document.getElementById("merkListe");
+  if (!gemerkt.length) {
+    liste.innerHTML = `<div class="merk-leer">Noch nichts gespeichert. Drück bei einer Idee, die dir gefällt, auf „☆ Speichern“.</div>`;
+    return;
+  }
+  liste.innerHTML = gemerkt.map(x => `
+    <article class="merk-karte ${x.typ === "SETTOMAT" ? "setting" : "figur"}">
+      <div class="merk-kopf"><span class="merk-typ">${escH(x.typ)}</span><span class="tipp-thema">${escH(x.kat)}</span>
+        <span class="merk-datum">${new Date(x.zeit).toLocaleDateString("de-DE")}</span></div>
+      ${x.zeilen.map(([l, w, f]) => `<div class="merk-zeile"><span>${escH(l)}</span><b>${escH(w).replace(/\n/g, "<br>")}</b>${f ? `<div class="farbreihe">${f.map(c => `<span style="background:${escH(c)}"></span>`).join("")}</div>` : ""}</div>`).join("")}
+      <div class="merk-knoepfe">
+        <button data-aktion="kopieren" data-id="${escH(x.id)}">Kopieren</button>
+        <button data-aktion="loeschen" data-id="${escH(x.id)}">Löschen</button>
+      </div>
+    </article>`).join("");
+}
+document.getElementById("merkListe").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-aktion]"); if (!b) return;
+  const x = gemerkt.find(y => y.id === b.dataset.id); if (!x) return;
+  if (b.dataset.aktion === "loeschen") {
+    if (!b.dataset.sicher) { b.dataset.sicher = "1"; b.textContent = "Wirklich?"; return; }
+    gemerkt = gemerkt.filter(y => y.id !== x.id); merkSichern(); merkZeichnen(); spiel("klick");
+  } else {
+    try { await navigator.clipboard.writeText(alsText(x)); b.textContent = "Kopiert ✓"; }
+    catch (err) { b.textContent = "Ging nicht"; }
+    setTimeout(() => { b.textContent = "Kopieren"; }, 1600);
+  }
+});
+merkZeichnen();
+
+/* ================================================================
+   MENÜ UNTEN: zwischen den Seiten wechseln
+   ================================================================ */
+function zeigeSeite(nr) {
+  document.querySelectorAll(".seite").forEach(s => s.classList.toggle("aktiv", s.id === "seite-" + nr));
+  document.querySelectorAll("#menue button").forEach(b => b.classList.toggle("aktiv", b.dataset.seite == nr));
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("#menue button").forEach(b =>
+  b.addEventListener("click", () => { spiel("klick"); zeigeSeite(b.dataset.seite); })
+);
+zeigeSeite(0);
+
+/* ================================================================
+   TIPP DES TAGES – jeden Tag ein anderer (31 Stück, dann geht es von vorne los)
+   ================================================================ */
+const tagesTipps = [
+  ["ZEICHNEN", "Beim Menschen sitzen die Augen ungefähr auf halber Kopfhöhe, nicht oben. Viele zeichnen sie zu weit oben."],
+  ["ZEICHNEN", "Hände: Zeichne zuerst eine Form wie einen Fäustling, also einen Block mit Daumen. Erst danach teilst du die Finger auf."],
+  ["ZEICHNEN", "Lass Dinge sich überlappen. Wenn ein Baum vor einem Haus steht, sieht man sofort, was vorne ist. Das macht dein Bild räumlich."],
+  ["ZEICHNEN", "Mach erst 5 winzige Skizzen, so groß wie Briefmarken. Such dir die beste aus und zeichne nur die groß."],
+  ["ZEICHNEN", "Wohin soll man zuerst schauen? Dort kommen die hellste und die dunkelste Stelle direkt nebeneinander."],
+  ["FARBE", "Warme Farben wie Rot und Orange wirken näher. Kühle Farben wie Blau wirken weiter weg. Nutz das für Tiefe."],
+  ["ZEICHNEN", "Mach die Außenlinie deiner Figur dicker und die Linien innen dünner. Die Figur hebt sich so besser vom Hintergrund ab."],
+  ["ZEICHNEN", "Lange, gerade Linien zeichnest du besser aus der Schulter als aus dem Handgelenk. Bewege den ganzen Arm."],
+  ["ZEICHNEN", "Zeichne Gegenstände erst so, als wären sie durchsichtig, also auch die Rückseite. Dann verstehst du ihre Form besser."],
+  ["ZEICHNEN", "Mach eine Pause und schau dein Bild nach 10 Minuten wieder an. Mit frischen Augen siehst du Fehler viel schneller."],
+  ["ZEICHNEN", "Schnell-Skizzen: Zeichne Menschen in nur 30 Sekunden. Es geht dabei nur um die Haltung, nicht um Details."],
+  ["FIGUREN", "Gib deiner Figur ein Erkennungszeichen, zum Beispiel eine Narbe, einen besonderen Hut oder eine verrückte Frisur."],
+  ["FIGUREN", "Groß, mittel, klein: Mische unterschiedlich große Formen, zum Beispiel einen riesigen Oberkörper mit dünnen Beinen. Das wirkt spannender."],
+  ["FIGUREN", "Zeichne deine Figur von vorne, von der Seite und von hinten. So lernst du sie richtig kennen."],
+  ["FIGUREN", "Die Augenbrauen zeigen sehr viel Gefühl. Wenn du nur sie veränderst, wird aus fröhlich schon wütend oder traurig."],
+  ["FARBE", "Mal Schatten nicht schwarz. Nimm eine dunklere Version der Farbe, oft etwas mehr in Richtung Blau oder Lila."],
+  ["FARBE", "Auch auf der Schattenseite kommt am Rand ein bisschen Licht von der Umgebung an. Ein leicht hellerer Rand lässt Dinge runder wirken."],
+  ["SETTING", "Die Horizontlinie zeigt, wo die Augen des Betrachters sind. Liegt sie ganz unten, wirkt alles riesig und mächtig."],
+  ["SETTING", "Parallele Linien wie Straßenränder laufen in der Ferne auf einen Punkt zu. So zeichnest du lange Straßen und Gänge."],
+  ["SETTING", "Der Hintergrund braucht weniger Details als die Figur. Sonst weiß man nicht, wo man hinschauen soll."],
+  ["SETTING", "Setz das Wichtigste nicht genau in die Mitte. Etwas links oder rechts davon wirkt das Bild oft lebendiger."],
+  ["FARBE", "Mach ein Foto von deinem Bild in Schwarz-Weiß. Wenn man dann noch alles gut erkennt, stimmen Hell und Dunkel."],
+  ["ANIMIEREN", "Timing: Mehr Bilder für eine Bewegung bedeuten, dass sie langsamer wirkt. Weniger Bilder bedeuten, dass sie schneller wirkt."],
+  ["ANIMIEREN", "Nachschwingen: Wenn die Figur stoppt, bewegen sich Haare, Umhang oder Schwanz noch kurz weiter."],
+  ["ANIMIEREN", "Die meisten Bewegungen laufen in Bögen, nicht in geraden Linien, zum Beispiel ein Arm beim Winken oder ein Kopf beim Drehen."],
+  ["ANIMIEREN", "Langsam los, langsam stopp: Setz am Anfang und am Ende einer Bewegung mehr Bilder eng zusammen. Dann wirkt sie natürlich."],
+  ["ANIMIEREN", "Benutz die „Zwiebelhaut“ deines Programms. Damit siehst du das vorherige Bild durchscheinend und kannst sauber weiterzeichnen."],
+  ["ANIMIEREN", "Beim Laufen geht der Kopf auf und ab: Er ist unten, wenn die Füße weit auseinander sind, und oben, wenn ein Bein gerade unter dem Körper ist."],
+  ["ANIMIEREN", "Lass deine Figur nach einer großen Aktion kurz stillstehen. Diese kleine Pause macht die Bewegung davor viel stärker."],
+  ["ÜBEN", "Jeden Tag 10 Minuten zeichnen bringt mehr als einmal pro Woche 2 Stunden."],
+  ["ÜBEN", "Zeichne ein altes Bild nach ein paar Monaten noch einmal. Dann siehst du schwarz auf weiß, wie viel besser du geworden bist."]
+];
+(function () {
+  const heute = new Date();
+  const tagNr = Math.floor(Date.UTC(heute.getFullYear(), heute.getMonth(), heute.getDate()) / 86400000);
+  const [thema, text] = tagesTipps[tagNr % tagesTipps.length];
+  document.getElementById("tdtThema").textContent = thema;
+  document.getElementById("tdtText").textContent = text;
+  document.getElementById("tdtDatum").textContent = heute.toLocaleDateString("de-DE");
+})();
+</script>
+</body>
+</html>
