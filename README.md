@@ -1,4 +1,4 @@
-# Ideen-Arcade
+# Charactomat
 
 Eine App mit Ideen für Figuren (Charactomat) und Schauplätze (Settomat), dazu Zeichentipps, ein Tipp des Tages, eine Merkliste für gespeicherte Ideen und Hintergrundmusik.
 
@@ -6,11 +6,11 @@ Eine App mit Ideen für Figuren (Charactomat) und Schauplätze (Settomat), dazu 
 
 1. Auf github.com ein kostenloses Konto anlegen (ab 13 Jahren).
 2. Oben rechts auf **+** → **New repository** tippen.
-3. Einen Namen eingeben, zum Beispiel `ideen-arcade`. **Public** auswählen. Dann **Create repository**.
+3. Einen Namen eingeben, zum Beispiel `charactomat`. **Public** auswählen. Dann **Create repository**.
 4. Auf **uploading an existing file** tippen und alle Dateien aus diesem Ordner hochladen: `index.html`, `manifest.webmanifest`, die fünf Bilder und diese `README.md`. Dann **Commit changes**.
 5. Im Repository auf **Settings** → **Pages** gehen.
 6. Bei **Source** „Deploy from a branch“ wählen, bei **Branch** `main` und `/ (root)`. **Save** tippen.
-7. Ein bis zwei Minuten warten. Oben auf der Pages-Seite erscheint dann der Link, zum Beispiel `https://deinname.github.io/ideen-arcade/`.
+7. Ein bis zwei Minuten warten. Oben auf der Pages-Seite erscheint dann der Link, zum Beispiel `https://deinname.github.io/charactomat/`.
 
 ## So kommt die App aufs iPhone
 
